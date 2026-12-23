@@ -18,24 +18,34 @@ test('locked discovery finds the project from a nested directory', t => {
     assert.equal(run.status, 0, run.stderr);
     return JSON.parse(run.stdout);
   }
-  for (const [language, marker, basis] of [
-    ['ruby', 'Gemfile', 'manifest'],
-  ]) {
-    const root = join(scratch, marker);
-    const nested = join(root, 'subdirectory');
-    mkdirSync(nested, {recursive: true});
-    writeFileSync(join(root, marker), '');
-    const adopt = () => invoke(nested, 'init', '--adopt', '--dry-run').detection;
-    // Manifest names alone no longer grant the host a language selection.
-    assert.equal(adopt().basis, 'invocation-directory');
-    writeFileSync(join(root, 'lekalo.yaml'), JSON.stringify({
-      schema: 'lekalo/runtime-config/v1', components: {},
-      services: {['discovery/' + language]: 'path:' + process.cwd()},
-    }));
-    invoke(root, 'runtime', 'lock');
-    const detection = adopt();
-    assert.equal(detection.basis, basis);
-    assert.deepEqual(detection.candidates, ['..']);
-    assert.ok(detection.manifests.some(m => m.path === marker && m.detail === language));
+  const readme = readFileSync(new URL('../README.md', import.meta.url), 'utf8');
+  const blocks = [...readme.matchAll(/```yaml\r?\n([\s\S]*?)```/g)]
+    .map(match => match[1]).filter(block => block.includes('schema: lekalo/runtime-config/v1'));
+  assert.equal(blocks.length, 1, 'expected the documented discovery configuration');
+  const coordinate = 'gh/ichinya/lekalo-ruby';
+  assert.ok(blocks[0].includes(coordinate), 'documented package coordinate missing');
+  // Exercise actual YAML through the CLI; substitute only the local candidate package.
+  const yaml = blocks[0].replace(coordinate, JSON.stringify('path:' + process.cwd()));
+  for (const format of ['json', 'readme-yaml']) {
+    for (const [language, marker, basis] of [
+      ['ruby', 'Gemfile', 'manifest'],
+    ]) {
+      const root = join(scratch, format, marker);
+      const nested = join(root, 'subdirectory');
+      mkdirSync(nested, {recursive: true});
+      writeFileSync(join(root, marker), '');
+      const adopt = () => invoke(nested, 'init', '--adopt', '--dry-run').detection;
+      // Manifest names alone no longer grant the host a language selection.
+      assert.equal(adopt().basis, 'invocation-directory');
+      writeFileSync(join(root, 'lekalo.yaml'), format === 'readme-yaml' ? yaml : JSON.stringify({
+        schema: 'lekalo/runtime-config/v1', components: {},
+        services: {['discovery/' + language]: 'path:' + process.cwd()},
+      }));
+      invoke(root, 'runtime', 'lock');
+      const detection = adopt();
+      assert.equal(detection.basis, basis);
+      assert.deepEqual(detection.candidates, ['..']);
+      assert.ok(detection.manifests.some(m => m.path === marker && m.detail === language));
+    }
   }
 });
