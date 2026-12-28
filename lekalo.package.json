@@ -4,10 +4,9 @@
   "version": "0.1.0",
   "kind": "runtime",
   "command": [
-    "node",
-    "bin/discovery.cjs"
+    "lekalo-ruby-discovery"
   ],
   "files": [
-    "bin/discovery.cjs"
+    "crates/discovery/Cargo.toml"
   ]
 }
