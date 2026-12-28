@@ -1,0 +1,12 @@
+[package]
+name = "lekalo-ruby-discovery"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.89"
+publish = false
+
+[workspace]
+
+[dependencies]
+lekalo-runtime-v1 = { git = "https://github.com/ichinya/lekalo-adapter-sdk", rev = "2729dc84a50224bd753ab4d8ae4a66e223d051c4" }
+serde_json = "1.0"

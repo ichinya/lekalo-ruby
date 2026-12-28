@@ -1,12 +1,32 @@
 # lekalo-ruby
 
-Определяет Gemfile и сообщает о признаке языка Ruby. Сервис передаёт наблюдения в `lekalo init --adopt`. Для выполнения нужен Node.js.
+Определяет Gemfile и сообщает о признаке языка Ruby. Сервис передаёт наблюдения в `lekalo init --adopt`.
+
+## Нативный сервис
+
+Из корня репозитория запустите тесты и установите бинарник с помощью Rust 1.89 или новее.
+
+```sh
+cargo test --locked --manifest-path crates/discovery/Cargo.toml
+cargo install --locked --path crates/discovery
+```
+
+Добавьте каталог с `lekalo-ruby-discovery` в PATH и выберите сервис в `lekalo.yaml`.
 
 ```yaml
 schema: lekalo/runtime-config/v1
 components: {}
 services:
-  discovery/ruby: gh/ichinya/lekalo-ruby
+  discovery/ruby:
+    command:
+      - lekalo-ruby-discovery
 ```
 
-Выполните `lekalo runtime lock`, затем `lekalo init --adopt --dry-run`. Также можно установить `bin/discovery.cjs` как исполняемый файл и выбрать его через `command`. Пакет предоставляет операции `discovery.describe` и `discovery.inspect`. Проверки контрактов исходного кода потребуют отдельной реализации `check`.
+Выполните `lekalo runtime lock`, затем `lekalo init --adopt --dry-run`.
+Сервис поддерживает `discovery.describe` и `discovery.inspect`. Он читает
+только переданные хостом имена файлов и работает без Node.js. Проверка
+исходного кода через `check` в этот сервис не входит.
+
+Существующие проекты с `discovery/ruby: gh/ichinya/lekalo-ruby` по-прежнему
+используют совместимую версию на Node.js из манифеста пакета. После перехода
+на команду обновите файл блокировки.
