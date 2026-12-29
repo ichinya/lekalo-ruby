@@ -15,7 +15,6 @@ cargo install --locked --path crates/discovery
 
 ```yaml
 schema: lekalo/runtime-config/v1
-components: {}
 services:
   discovery/ruby:
     command:
