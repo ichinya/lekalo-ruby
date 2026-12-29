@@ -2,30 +2,22 @@
 
 Определяет Gemfile и сообщает о признаке языка Ruby. Сервис передаёт наблюдения в `lekalo init --adopt`.
 
-## Нативный сервис
+## Запуск
 
-Из корня репозитория запустите тесты и установите бинарник с помощью Rust 1.89 или новее.
+Установите системный Ruby с библиотекой `json`. На Linux интерпретатор
+должен находить свои библиотеки в системных каталогах без переменных
+`RUBYLIB` и `LD_LIBRARY_PATH`. Тесты запускаются командой `ruby test/discovery_test.rb`.
 
-```sh
-cargo test --locked --manifest-path crates/discovery/Cargo.toml
-cargo install --locked --path crates/discovery
-```
-
-Добавьте каталог с `lekalo-ruby-discovery` в PATH и выберите сервис в `lekalo.yaml`.
+В `lekalo.yaml` выберите пакет. Команда пакета запускает
+`ruby services/lekalo-ruby-discovery.rb`.
 
 ```yaml
 schema: lekalo/runtime-config/v1
 services:
-  discovery/ruby:
-    command:
-      - lekalo-ruby-discovery
+  discovery/ruby: gh/ichinya/lekalo-ruby
 ```
 
-Выполните `lekalo runtime lock`, затем `lekalo init --adopt --dry-run`.
-Сервис поддерживает `discovery.describe` и `discovery.inspect`. Он читает
-только переданные хостом имена файлов и работает без Node.js. Проверка
-исходного кода через `check` в этот сервис не входит.
-
-Источник `discovery/ruby: gh/ichinya/lekalo-ruby` также запускает
-`lekalo-ruby-discovery` из PATH. Установите бинарник до создания блокировки.
-Старая блокировка сохраняет ранее выбранный коммит до обновления.
+Выполните `lekalo runtime lock`, `lekalo runtime check` и `lekalo init --adopt --dry-run`.
+При переходе на новую версию пакета обновите блокировку. Сервис поддерживает
+`discovery.describe` и `discovery.inspect` и читает только имена файлов,
+которые передал хост.

@@ -4,9 +4,10 @@
   "version": "0.1.0",
   "kind": "runtime",
   "command": [
-    "lekalo-ruby-discovery"
+    "ruby",
+    "services/lekalo-ruby-discovery.rb"
   ],
   "files": [
-    "crates/discovery/Cargo.toml"
+    "services/lekalo-ruby-discovery.rb"
   ]
 }
