@@ -4,10 +4,10 @@
   "version": "0.1.0",
   "kind": "runtime",
   "command": [
-    "node",
-    "bin/discovery.cjs"
+    "ruby",
+    "services/lekalo-ruby-discovery.rb"
   ],
   "files": [
-    "bin/discovery.cjs"
+    "services/lekalo-ruby-discovery.rb"
   ]
 }
